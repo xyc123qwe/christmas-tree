@@ -49,6 +49,8 @@
                 linear-gradient(to bottom, rgba(3, 8, 13, 0.18) 0%, transparent 24%, transparent 70%, rgba(3, 8, 13, 0.54) 100%),
                 radial-gradient(ellipse at center, transparent 46%, rgba(0, 0, 0, 0.26) 100%);
         }
+        #focus-backdrop { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: rgba(2, 7, 17, 0.34); opacity: 0; transition: opacity 420ms ease; }
+        #focus-backdrop.active { opacity: 1; }
         .masthead {
             position: fixed;
             z-index: 3;
@@ -328,6 +330,7 @@
 <body data-mode="tree">
     <div id="canvas-container" aria-label="可交互的三维圣诞树"></div>
     <div class="atmosphere"></div>
+    <div id="focus-backdrop" aria-hidden="true"></div>
     <header class="masthead">
         <p class="eyebrow">A Christmas Reverie</p>
         <h1>Merry Christmas</h1>
@@ -913,7 +916,9 @@
             const circle = new THREE.Mesh(new THREE.CircleGeometry(0.72, 36), new THREE.MeshBasicMaterial({ map: bubbleTexture, side: THREE.DoubleSide, toneMapped: false }));
             const ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.79, 48), new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.88, roughness: 0.24, side: THREE.DoubleSide }));
             ring.position.z = 0.025;
-            bubble.add(glow, circle, ring);
+            const hitArea = new THREE.Mesh(new THREE.CircleGeometry(1.05, 32), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+            hitArea.position.z = 0.06;
+            bubble.add(glow, circle, ring, hitArea);
             const frame = new THREE.Group();
             const backing = new THREE.Mesh(new THREE.BoxGeometry(width + 0.18, height + 0.22, 0.06), new THREE.MeshStandardMaterial({ color: PALETTE.gold, roughness: 0.25, metalness: 0.86, envMapIntensity: 1.2 }));
             const photo = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, toneMapped: false }));
@@ -1058,6 +1063,7 @@
             document.body.dataset.mode = mode.toLowerCase();
             STATE.morphTarget = { TREE: 0, SCATTER: 1, WREATH: 2 }[mode];
             STATE.focusTarget = null;
+            document.getElementById("focus-backdrop").classList.remove("active");
             const copy = MODE_COPY[mode];
             document.getElementById("mode-btn").textContent = copy.action;
             document.getElementById("scene-subtitle").textContent = copy.subtitle;
@@ -1080,6 +1086,8 @@
             entry.bubble.visible = false;
             entry.frame.visible = true;
             scene.attach(entry.group);
+            entry.focusStart = { position: entry.group.position.clone(), scale: entry.group.scale.x, time: performance.now() };
+            document.getElementById("focus-backdrop").classList.add("active");
             document.getElementById("scene-subtitle").textContent = "此刻，只属于这段记忆";
             document.getElementById("mode-caption-zh").textContent = "此刻，只属于这段记忆";
             document.getElementById("mode-caption-en").textContent = "A MOMENT TO KEEP";
@@ -1091,6 +1099,7 @@
             entry.bubble.visible = true;
             entry.frame.visible = false;
             mainGroup.attach(entry.group);
+            entry.focusStart = null;
             STATE.focusTarget = null;
             setMode(STATE.focusModeBefore);
         }
@@ -1099,12 +1108,12 @@
                 if (entry === STATE.focusTarget) {
                     const distance = 17;
                     tempVector.set(0, 0.2, camera.position.z - distance);
-                    entry.group.position.lerp(tempVector, damping(5, dt));
+                    const progress = smooth((performance.now() - entry.focusStart.time) / 900);
+                    entry.group.position.lerpVectors(entry.focusStart.position, tempVector, progress);
                     const visibleHeight = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
                     const visibleWidth = visibleHeight * camera.aspect;
                     const targetScale = Math.min(visibleWidth * 0.84 / entry.width, visibleHeight * 0.65 / entry.height, 7);
-                    tempScale.setScalar(targetScale);
-                    entry.group.scale.lerp(tempScale, damping(5, dt));
+                    entry.group.scale.setScalar(THREE.MathUtils.lerp(entry.focusStart.scale, targetScale, progress));
                     entry.group.lookAt(camera.position);
                     continue;
                 }
@@ -1158,7 +1167,8 @@
             mainGroup.rotation.y = STATE.rotation.y;
             star.quaternion.copy(mainGroup.quaternion).invert();
             bowGroup.quaternion.copy(mainGroup.quaternion).invert();
-            camera.position.z += (cameraTargetZ - camera.position.z) * damping(3, dt);
+            const targetCameraZ = cameraTargetZ - (STATE.mode === "FOCUS" ? 2.2 : 0);
+            camera.position.z += (targetCameraZ - camera.position.z) * damping(3, dt);
             const compositionOffset = STATE.mode === "SCATTER" ? -1.8 : STATE.mode === "WREATH" ? -2.8 : window.innerHeight < 700 ? -3.2 : mobile ? -3.8 : -5;
             camera.lookAt(0, compositionOffset, 0);
             const bloomTarget = STATE.mode === "FOCUS" ? STATE.bloomStrength * 0.35 : STATE.bloomStrength;
@@ -1306,7 +1316,7 @@
                 STATE.pinch.isPinching = false;
                 cursorEl.classList.remove("active");
             }
-            if (STATE.pinch.counter === 0) {
+            if (!STATE.pinch.isPinching && STATE.pinch.counter === 0) {
                 if (averageDistance < 0.25) confirmGesture("FIST");
                 else if (averageDistance > 0.4) confirmGesture("OPEN");
                 else { STATE.gestureCandidate = ""; STATE.gestureFrames = 0; }
@@ -1359,6 +1369,27 @@
             link.click();
             showToast("已生成高清光影卡片");
         }
+        function photoAtClientPoint(clientX, clientY) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.set((clientX - rect.left) / rect.width * 2 - 1, -(clientY - rect.top) / rect.height * 2 + 1);
+            raycaster.setFromCamera(pointer, camera);
+            const hit = raycaster.intersectObjects(photos.map(photo => photo.group), true)[0];
+            if (hit) {
+                let object = hit.object;
+                while (object && !object.userData.photo) object = object.parent;
+                if (object?.userData.photo) return object.userData.photo;
+            }
+            let nearest = null;
+            let nearestDistance = window.innerWidth < 600 ? 48 : 36;
+            for (const entry of photos) {
+                const projected = entry.group.getWorldPosition(tempVector).project(camera);
+                const x = rect.left + (projected.x + 1) / 2 * rect.width;
+                const y = rect.top + (1 - projected.y) / 2 * rect.height;
+                const distance = Math.hypot(clientX - x, clientY - y);
+                if (distance < nearestDistance) { nearest = entry; nearestDistance = distance; }
+            }
+            return nearest;
+        }
         function setupEvents() {
             cursorEl = document.getElementById("hand-cursor");
             video = document.getElementById("webcam");
@@ -1381,12 +1412,8 @@
                 if (drag && !drag.moved) {
                     if (STATE.focusTarget) exitFocus();
                     else {
-                        const rect = canvas.getBoundingClientRect();
-                        pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
-                        raycaster.setFromCamera(pointer, camera);
-                        const groups = photos.map(photo => photo.group);
-                        const hit = raycaster.intersectObjects(groups, true)[0];
-                        if (hit) { let object = hit.object; while (object && !object.userData.photo) object = object.parent; if (object) focusPhoto(object.userData.photo); }
+                        const entry = photoAtClientPoint(event.clientX, event.clientY);
+                        if (entry) focusPhoto(entry);
                     }
                 }
                 drag = null;
