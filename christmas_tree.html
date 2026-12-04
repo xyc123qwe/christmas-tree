@@ -258,12 +258,74 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
+        body[data-mode="scatter"] .atmosphere {
+            background:
+                radial-gradient(ellipse at 50% 42%, rgba(34, 53, 105, 0.28) 0%, rgba(19, 31, 69, 0.12) 42%, transparent 70%),
+                radial-gradient(ellipse at 18% 52%, rgba(30, 54, 87, 0.2) 0%, transparent 64%),
+                linear-gradient(to bottom, rgba(3, 7, 20, 0.16) 0%, transparent 26%, transparent 70%, rgba(3, 7, 20, 0.54) 100%),
+                radial-gradient(ellipse at center, transparent 46%, rgba(0, 0, 0, 0.24) 100%);
+        }
+        body[data-mode="wreath"] .atmosphere {
+            background:
+                radial-gradient(ellipse at 50% 36%, rgba(55, 86, 47, 0.16) 0%, transparent 62%),
+                linear-gradient(to bottom, rgba(3, 10, 8, 0.16) 0%, transparent 28%, transparent 70%, rgba(3, 10, 8, 0.56) 100%),
+                radial-gradient(ellipse at center, transparent 46%, rgba(0, 0, 0, 0.26) 100%);
+        }
+        .desktop-only { display: none !important; }
+        .memory-panel, #settings-panel, .mode-caption, .mode-nav, .desktop-brand, .desktop-gesture { position: fixed; z-index: 6; }
+        .memory-panel { left: 42px; top: 47%; width: 310px; transform: translateY(-50%); }
+        .memory-eyebrow { color: rgba(232,205,139,.58); font-size: 9px; letter-spacing: .28em; }
+        .memory-panel h2 { margin: 18px 0 16px; color: #eee3c7; font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 36px; font-weight: 400; letter-spacing: .04em; line-height: 1.48; }
+        .memory-copy { color: rgba(241,232,215,.6); font-size: 12px; line-height: 1.9; }
+        .memory-upload { display: inline-flex; align-items: center; justify-content: center; min-width: 166px; min-height: 46px; margin-top: 20px; border: 1px solid rgba(232,205,139,.5); background: rgba(218,190,126,.9); color: #182019; font-size: 12px; letter-spacing: .06em; cursor: pointer; transition: background 180ms ease; }
+        .memory-upload:hover { background: #f0d99f; }
+        .memory-meta { display: flex; gap: 12px; margin-top: 14px; color: rgba(241,232,215,.48); font-size: 10px; }
+        #photo-thumbs { display: flex; flex-wrap: wrap; gap: 9px; max-width: 280px; margin-top: 14px; }
+        .photo-thumb { width: 48px; height: 48px; padding: 2px; overflow: hidden; border: 1px solid rgba(232,205,139,.42); border-radius: 50%; background: rgba(7,16,24,.65); cursor: pointer; transition: transform 180ms ease, border-color 180ms ease; }
+        .photo-thumb:hover, .photo-thumb:focus-visible { transform: translateY(-3px); border-color: var(--gold); }
+        .photo-thumb img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
+        .desktop-brand { top: 22px; left: 28px; color: var(--gold); font-family: "Songti SC", "STSong", serif; font-size: 17px; letter-spacing: .12em; }
+        .desktop-brand small { display: block; margin-top: 4px; color: rgba(241,232,215,.42); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 7px; letter-spacing: .24em; }
+        .desktop-gesture { top: 58px; right: 26px; display: flex; gap: 8px; }
+        .desktop-gesture button { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; background: rgba(7,16,24,.64); color: var(--gold); font-size: 11px; cursor: pointer; }
+        #settings-panel { top: 108px; right: 26px; width: 238px; padding: 18px; border: 1px solid rgba(232,205,139,.22); background: rgba(5,16,14,.78); backdrop-filter: blur(16px); transition: transform 220ms ease, opacity 220ms ease; }
+        #settings-panel.collapsed { transform: translateX(calc(100% + 34px)); opacity: 0; pointer-events: none; }
+        .settings-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; color: var(--gold); font-size: 12px; letter-spacing: .1em; }
+        #settings-close { width: 30px; height: 30px; border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; }
+        .setting-row { margin-top: 16px; color: rgba(241,232,215,.7); font-size: 11px; }
+        .setting-row label { display: flex; justify-content: space-between; gap: 12px; }
+        .setting-row output { color: var(--gold-deep); font-variant-numeric: tabular-nums; }
+        .setting-row input { width: 100%; margin-top: 10px; accent-color: var(--gold-deep); cursor: pointer; }
+        .settings-note { margin: 18px 0 0; color: rgba(241,232,215,.4); font-size: 10px; line-height: 1.6; }
+        .mode-caption { left: 50%; bottom: 112px; transform: translateX(-50%); text-align: center; pointer-events: none; }
+        #mode-caption-en { color: rgba(232,205,139,.48); font-size: 8px; letter-spacing: .32em; }
+        #mode-caption-zh { margin: 7px 0 0; color: rgba(241,232,215,.7); font-family: "Songti SC", "STSong", serif; font-size: 13px; letter-spacing: .18em; }
+        .mode-nav { left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; gap: 12px; }
+        .mode-nav button { min-width: 96px; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: rgba(241,232,215,.5); font-size: 11px; cursor: pointer; transition: color 180ms ease, border-color 180ms ease, background 180ms ease; }
+        .mode-nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+        .mode-nav button.active { border-color: rgba(232,205,139,.3); background: rgba(201,167,95,.08); color: var(--gold); }
+        #webcam-wrapper.visible { position: fixed; right: 22px; bottom: 92px; z-index: 8; width: 176px; height: 118px; opacity: 1; overflow: hidden; border: 1px solid rgba(232,205,139,.32); background: rgba(7,16,24,.7); }
+        #webcam-wrapper.visible #webcam { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        #webcam-preview { display: none; }
+        @media (min-width: 1000px) {
+            .desktop-only { display: block !important; }
+            .mode-nav, .desktop-gesture { display: flex !important; }
+            .masthead { display: none; }
+            .hud { left: auto; right: 22px; bottom: 18px; width: auto; transform: none; }
+            .hud .primary-actions, .hud .micro-hint { display: none; }
+            .hud .status-line { position: fixed; top: 22px; right: 26px; font-size: 11px; }
+            .hud .secondary-actions { gap: 7px; }
+            .hud .tool { width: 42px; min-width: 42px; min-height: 42px; }
+        }
+        @media (max-width: 999px) {
+            #webcam-wrapper.visible { right: 12px; bottom: 166px; width: 112px; height: 76px; }
+        }
     </style>
     <script type="importmap">
         {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","@mediapipe/tasks-vision":"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm"}}
     </script>
 </head>
-<body>
+<body data-mode="tree">
     <div id="canvas-container" aria-label="可交互的三维圣诞树"></div>
     <div class="atmosphere"></div>
     <header class="masthead">
@@ -303,6 +365,33 @@
             <div class="dialog-actions"><button class="action" id="close-focus-btn" type="button">退出照片聚焦</button><button class="action" id="close-modal-btn" type="button">进入光影</button></div>
         </div>
     </dialog>
+    <div class="desktop-brand desktop-only">拾光圣诞<small>A LITTLE CHRISTMAS MAGIC</small></div>
+    <aside class="memory-panel desktop-only" aria-label="回忆与照片管理">
+        <div class="memory-eyebrow">CHRISTMAS IN YOUR HANDS</div>
+        <h2>把回忆，<br>藏进一树星光。</h2>
+        <p class="memory-copy">张开手，让星光散落。<br>轻轻一捏，把珍贵的瞬间带到眼前。</p>
+        <label class="memory-upload" for="file-input">＋ 上传我的照片</label>
+        <div class="memory-meta"><span id="photo-count">已收录 0 段回忆</span><span>仅保存在本机</span></div>
+        <div id="photo-thumbs" aria-label="我的照片"></div>
+    </aside>
+    <div class="desktop-gesture desktop-only">
+        <button id="desktop-gesture-btn" type="button" aria-pressed="false">开启手势</button>
+        <button id="settings-toggle" type="button" aria-expanded="true">画面设置</button>
+    </div>
+    <aside id="settings-panel" class="desktop-only" aria-label="画面设置">
+        <div class="settings-heading"><span>画面设置</span><button id="settings-close" type="button" aria-label="收起画面设置">×</button></div>
+        <div class="setting-row"><label for="particle-range">光点数量 <output id="particle-output">100%</output></label><input id="particle-range" type="range" min="30" max="100" value="100"></div>
+        <div class="setting-row"><label for="bloom-range">光晕强度 <output id="bloom-output">32%</output></label><input id="bloom-range" type="range" min="0" max="60" value="32"></div>
+        <div class="setting-row"><label for="photo-range">照片大小 <output id="photo-output">100%</output></label><input id="photo-range" type="range" min="60" max="160" value="100"></div>
+        <div class="setting-row"><label for="motion-range">动画速度 <output id="motion-output">100%</output></label><input id="motion-range" type="range" min="0" max="160" value="100"></div>
+        <p class="settings-note">调整实时生效，不改变原始照片。移动端自动保留精简控制。</p>
+    </aside>
+    <div class="mode-caption desktop-only"><span id="mode-caption-en">THE CHRISTMAS TREE</span><p id="mode-caption-zh">让美好，慢慢聚拢</p></div>
+    <nav class="mode-nav desktop-only" aria-label="选择光影形态">
+        <button type="button" data-mode="TREE" class="active" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 5 6h-3l5 6H5l5-6H7l5-6Zm0 15v3"/></svg><span>圣诞树</span></button>
+        <button type="button" data-mode="SCATTER" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2Zm7 14 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></svg><span>星光云</span></button>
+        <button type="button" data-mode="WREATH" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8 4 4 3 4-3M9 3l3 3 3-3"/></svg><span>圣诞花环</span></button>
+    </nav>
     <div id="webcam-wrapper" aria-hidden="true"><video id="webcam" muted playsinline></video><canvas id="webcam-preview"></canvas></div>
     <audio id="bgm" src="./ChristmasSong.mp3" preload="none" loop playsinline></audio>
     <div id="loader" role="status"><div class="loader-star">✦</div><div class="loader-title">A CHRISTMAS REVERIE</div><div class="loader-copy">正在布置光影</div></div>
@@ -336,6 +425,9 @@
             hand: { detected: false, x: 0, y: 0 },
             rotation: { x: 0, y: 0 },
             cursorVisible: true,
+            photoScale: 1,
+            bloomStrength: 0.32,
+            motionSpeed: 1,
             gestureEnabled: false,
             cameraBusy: false,
             pinch: { counter: 0, threshold: 5, cooldown: 0, isPinching: false, downThreshold: 0.04, upThreshold: 0.08 },
@@ -343,7 +435,7 @@
             gestureFrames: 0
         };
 
-        let scene, camera, renderer, composer, bloomPass, mainGroup, farGroup, star, starGlow, groundGlow;
+        let scene, camera, renderer, composer, bloomPass, mainGroup, farGroup, star, starGlow, groundGlow, warmHaze, coolHaze, bowGroup;
         let cameraTargetZ = 54;
         let lastFrameTime = performance.now();
         let animationId = 0;
@@ -368,6 +460,9 @@
         const pointer = new THREE.Vector2();
         const goldColor = new THREE.Color(PALETTE.gold);
         const coolColor = new THREE.Color(PALETTE.cool);
+        const treeBackground = new THREE.Color(PALETTE.air);
+        const scatterBackground = new THREE.Color(0x060b1d);
+        const wreathBackground = new THREE.Color(0x06120e);
 
         function random() {
             seed |= 0;
@@ -385,6 +480,31 @@
             const radial = Math.sqrt(1 - vertical * vertical);
             const depth = 0.55 + random() * 0.45;
             return target.set(Math.cos(angle) * radial * 11.2 * depth, vertical * 8.8 * depth, Math.sin(angle) * radial * 5.2 * depth - 1.5);
+        }
+        function wreathPosition(target = new THREE.Vector3()) {
+            const angle = random() * Math.PI * 2;
+            const tube = random() * Math.PI * 2;
+            const radius = 6.2 + Math.cos(tube) * 1.15;
+            return target.set(Math.cos(angle) * radius, Math.sin(angle) * radius, Math.sin(tube) * 1.35 + (random() - 0.5) * 0.5);
+        }
+        function morphLocal(delay, morph) {
+            const phase = morph <= 1 ? morph : morph - 1;
+            return smooth((phase - delay) / (1 - delay));
+        }
+        function morphPosition(item, morph, target) {
+            const local = morphLocal(item.delay, morph);
+            if (morph <= 1) {
+                return target.set(
+                    item.tree.x + (item.scatter.x - item.tree.x) * local,
+                    item.tree.y + (item.scatter.y - item.tree.y) * local,
+                    item.tree.z + (item.scatter.z - item.tree.z) * local
+                );
+            }
+            return target.set(
+                item.scatter.x + (item.wreath.x - item.scatter.x) * local,
+                item.scatter.y + (item.wreath.y - item.scatter.y) * local,
+                item.scatter.z + (item.wreath.z - item.scatter.z) * local
+            );
         }
         function treePosition(t, angle, outer = true) {
             const tier = Math.min(7, Math.floor(t * 8));
@@ -422,6 +542,30 @@
             geometry.center();
             return geometry;
         }
+        function createBow(scale = 1) {
+            const group = new THREE.Group();
+            const material = new THREE.MeshPhysicalMaterial({ color: 0xa92335, roughness: 0.3, metalness: 0.08, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+            const loopGeometry = new THREE.SphereGeometry(1, 16, 10);
+            const left = new THREE.Mesh(loopGeometry, material);
+            left.scale.set(0.82, 0.42, 0.2);
+            left.position.set(-0.58, 0.12, 0);
+            left.rotation.z = 0.28;
+            const right = left.clone();
+            right.position.x = 0.58;
+            right.rotation.z = -0.28;
+            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), material);
+            knot.scale.z = 0.72;
+            const tailGeometry = new THREE.ConeGeometry(0.3, 1.15, 4);
+            const leftTail = new THREE.Mesh(tailGeometry, material);
+            leftTail.position.set(-0.28, -0.66, -0.02);
+            leftTail.rotation.z = -0.2;
+            const rightTail = leftTail.clone();
+            rightTail.position.x = 0.28;
+            rightTail.rotation.z = 0.2;
+            group.add(left, right, knot, leftTail, rightTail);
+            group.scale.setScalar(scale);
+            return group;
+        }
         function createBatch(kind, count, geometry, material) {
             const mesh = new THREE.InstancedMesh(geometry, material, count);
             mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -432,10 +576,11 @@
                 const angle = kind === "foliage" ? random() * Math.PI * 2 : t * Math.PI * 14 + random() * 0.5;
                 const tree = kind === "foliage" ? treePosition(t, angle, random() > 0.34) : treePosition(t, angle, true);
                 const scatter = scatterPosition();
+                const wreath = wreathPosition();
                 const scale = kind === "foliage" ? 0.1 + random() * 0.17 : kind === "gold" ? 0.1 + random() * 0.17 : 0.15 + random() * 0.17;
                 const rotation = new THREE.Euler(random() * Math.PI, random() * Math.PI, random() * Math.PI);
                 const delay = random() * 0.16;
-                items.push({ tree, scatter, scale, rotation, delay });
+                items.push({ tree, scatter, wreath, scale, rotation, delay });
                 if (kind === "foliage") {
                     const heightMix = 0.68 + t * 0.45;
                     tempColor.set(PALETTE.foliage).multiplyScalar(heightMix * (0.8 + random() * 0.38));
@@ -454,15 +599,10 @@
             const animated = Math.abs(morph - STATE.morphTarget) > 0.0005 || force || (batch.kind !== "foliage" && morph > 0.99);
             if (!animated) return;
             batch.items.forEach((item, index) => {
-                const local = smooth((morph - item.delay) / (1 - item.delay));
-                dummy.position.set(
-                    item.tree.x + (item.scatter.x - item.tree.x) * local,
-                    item.tree.y + (item.scatter.y - item.tree.y) * local,
-                    item.tree.z + (item.scatter.z - item.tree.z) * local
-                );
+                dummy.position.copy(morphPosition(item, morph, tempVector));
                 dummy.rotation.copy(item.rotation);
                 if (morph > 0.01 && batch.kind !== "foliage") dummy.rotation.y += time * (0.12 + item.delay) * morph;
-                const scatterScale = batch.kind === "foliage" ? 1 - morph * 0.88 : 0.22 + morph * 0.62;
+                const scatterScale = batch.kind === "foliage" ? 1 - clamp01(morph) * 0.88 : 0.22 + clamp01(morph) * 0.62;
                 const scale = item.scale * scatterScale;
                 dummy.scale.setScalar(scale);
                 dummy.updateMatrix();
@@ -473,6 +613,7 @@
         function createFairyLights() {
             const positions = new Float32Array(CONFIG.fairyCount * 3);
             const colors = new Float32Array(CONFIG.fairyCount * 3);
+            const wreathColors = new Float32Array(CONFIG.fairyCount * 3);
             const sizes = new Float32Array(CONFIG.fairyCount);
             const phases = new Float32Array(CONFIG.fairyCount);
             const items = [];
@@ -495,16 +636,20 @@
                     pointSize = flash ? 0.9 + random() * 0.4 : 0.45 + random() * 0.4;
                 }
                 const scatter = scatterPosition();
-                items.push({ tree, scatter, delay: random() * 0.12 });
+                const wreath = wreathPosition();
+                items.push({ tree, scatter, wreath, delay: random() * 0.12 });
                 positions.set([tree.x, tree.y, tree.z], i * 3);
                 tempColor.set(random() < 0.64 ? 0xffe9b0 : PALETTE.goldLight).lerp(coolColor, random() < 0.06 ? 0.45 : random() * 0.06).multiplyScalar(brightness);
                 colors.set([tempColor.r, tempColor.g, tempColor.b], i * 3);
+                const wreathAccent = random();
+                tempColor.set(wreathAccent < 0.72 ? 0x2f7d46 : wreathAccent < 0.84 ? 0xa52b38 : 0xe8cd8b).multiplyScalar(0.55 + brightness * 0.45);
+                wreathColors.set([tempColor.r, tempColor.g, tempColor.b], i * 3);
                 sizes[i] = pointSize;
                 phases[i] = random() * Math.PI * 2;
             }
             const geometry = new THREE.BufferGeometry();
             geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
-            geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+            geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage));
             geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
             geometry.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
             const material = new THREE.ShaderMaterial({
@@ -518,22 +663,31 @@
             const points = new THREE.Points(geometry, material);
             points.frustumCulled = false;
             mainGroup.add(points);
-            return { points, items };
+            return { points, items, colors, wreathColors };
         }
         let fairyLights;
         function updateFairyLights(morph, time) {
             fairyLights.points.material.uniforms.uTime.value = time;
             if (Math.abs(morph - STATE.morphTarget) < 0.0005) return;
-            const attribute = fairyLights.points.geometry.attributes.position;
+            const positionAttribute = fairyLights.points.geometry.attributes.position;
+            const colorAttribute = fairyLights.points.geometry.attributes.aColor;
+            const baseColors = fairyLights.colors;
+            const wreathColors = fairyLights.wreathColors;
+            const wreathMix = clamp01(morph - 1);
             fairyLights.items.forEach((item, index) => {
-                const local = smooth((morph - item.delay) / (1 - item.delay));
-                attribute.setXYZ(index,
-                    item.tree.x + (item.scatter.x - item.tree.x) * local,
-                    item.tree.y + (item.scatter.y - item.tree.y) * local,
-                    item.tree.z + (item.scatter.z - item.tree.z) * local
-                );
+                const position = morphPosition(item, morph, tempVector);
+                positionAttribute.setXYZ(index, position.x, position.y, position.z);
+                if (wreathMix > 0) {
+                    const offset = index * 3;
+                    colorAttribute.setXYZ(index,
+                        baseColors[offset] * (1 - wreathMix) + wreathColors[offset] * wreathMix,
+                        baseColors[offset + 1] * (1 - wreathMix) + wreathColors[offset + 1] * wreathMix,
+                        baseColors[offset + 2] * (1 - wreathMix) + wreathColors[offset + 2] * wreathMix
+                    );
+                }
             });
-            attribute.needsUpdate = true;
+            positionAttribute.needsUpdate = true;
+            if (wreathMix > 0) colorAttribute.needsUpdate = true;
         }
         function createFarField() {
             farGroup = new THREE.Group();
@@ -608,16 +762,19 @@
             starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffd991, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
             starGlow.scale.set(3.8, 3.8, 1);
             star.add(starGlow);
+            bowGroup = createBow();
+            bowGroup.position.set(0, 7.9, 2.2);
+            mainGroup.add(bowGroup);
             groundGlow = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshBasicMaterial({ map: glowTexture(), color: 0x9f8760, transparent: true, opacity: 0.14, depthWrite: false }));
             groundGlow.rotation.x = -Math.PI / 2;
             groundGlow.position.y = -11.28;
             scene.add(groundGlow);
             createFarField();
-            const warmHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xb98b4c, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+            warmHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xb98b4c, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
             warmHaze.position.set(0, 4, -20);
             warmHaze.scale.set(72, 72, 1);
             scene.add(warmHaze);
-            const coolHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0x28465d, transparent: true, opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+            coolHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0x28465d, transparent: true, opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
             coolHaze.position.set(-28, 2, -36);
             coolHaze.scale.set(90, 90, 1);
             scene.add(coolHaze);
@@ -639,8 +796,8 @@
             const bottomReserve = height < 700 ? 190 : mobile ? 250 : 280;
             const usableHeight = Math.max(260, height - topReserve - bottomReserve);
             const fov = THREE.MathUtils.degToRad(camera.fov);
-            const contentWidth = STATE.mode === "SCATTER" ? 25 : 18.5;
-            const contentHeight = STATE.mode === "SCATTER" ? 22 : 25;
+            const contentWidth = STATE.mode === "SCATTER" ? 25 : STATE.mode === "WREATH" ? 18 : 18.5;
+            const contentHeight = STATE.mode === "SCATTER" ? 22 : STATE.mode === "WREATH" ? 19 : 25;
             const distanceHeight = contentHeight / (2 * Math.tan(fov / 2)) * height / usableHeight * 1.04;
             const distanceWidth = contentWidth / (2 * Math.tan(fov / 2) * aspect) * 1.1;
             cameraTargetZ = Math.max(44, distanceHeight, distanceWidth);
@@ -666,20 +823,47 @@
             texture.colorSpace = THREE.SRGBColorSpace;
             return texture;
         }
+        function createBubbleTexture(image) {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 512;
+            const side = Math.min(image.width, image.height);
+            const x = (image.width - side) / 2;
+            const y = (image.height - side) / 2;
+            canvas.getContext("2d").drawImage(image, x, y, side, side, 0, 0, 512, 512);
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            return texture;
+        }
         function addPhotoToScene(texture, placeholder = false) {
             const image = texture.image;
             const aspect = image.width / image.height;
             const width = 1.55;
             const height = width / aspect;
             const group = new THREE.Group();
-            const backing = new THREE.Mesh(new THREE.BoxGeometry(width + 0.16, height + 0.22, 0.06), new THREE.MeshStandardMaterial({ color: PALETTE.ivory, roughness: 0.56, metalness: 0.04 }));
+            const bubbleTexture = createBubbleTexture(image);
+            const bubble = new THREE.Group();
+            const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xe8cd8b, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
+            glow.scale.set(2.2, 2.2, 1);
+            const circle = new THREE.Mesh(new THREE.CircleGeometry(0.72, 36), new THREE.MeshBasicMaterial({ map: bubbleTexture, side: THREE.DoubleSide, toneMapped: false }));
+            const ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.79, 48), new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.88, roughness: 0.24, side: THREE.DoubleSide }));
+            ring.position.z = 0.025;
+            bubble.add(glow, circle, ring);
+            const frame = new THREE.Group();
+            const backing = new THREE.Mesh(new THREE.BoxGeometry(width + 0.18, height + 0.22, 0.06), new THREE.MeshStandardMaterial({ color: PALETTE.gold, roughness: 0.25, metalness: 0.86, envMapIntensity: 1.2 }));
             const photo = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, toneMapped: false }));
             photo.position.z = 0.04;
             const reversePhoto = photo.clone();
             reversePhoto.position.z = -0.04;
             reversePhoto.rotation.y = Math.PI;
-            group.add(backing, photo, reversePhoto);
-            const entry = { group, texture, aspect, width: width + 0.16, height: height + 0.22, baseScale: 0.62, tree: new THREE.Vector3(), scatter: new THREE.Vector3(), delay: random() * 0.14, placeholder };
+            const leftBow = createBow(0.14);
+            leftBow.position.set(-width / 2, height / 2 + 0.05, 0.1);
+            const rightBow = createBow(0.14);
+            rightBow.position.set(width / 2, height / 2 + 0.05, 0.1);
+            frame.add(backing, photo, reversePhoto, leftBow, rightBow);
+            frame.visible = false;
+            group.add(bubble, frame);
+            const thumbUrl = image.toDataURL ? image.toDataURL("image/jpeg", 0.72) : "";
+            const entry = { group, bubble, frame, texture, bubbleTexture, thumbUrl, aspect, width: width + 0.18, height: height + 0.22, baseScale: 0.72, tree: new THREE.Vector3(), scatter: new THREE.Vector3(), wreath: new THREE.Vector3(), delay: random() * 0.14, placeholder };
             group.userData.photo = entry;
             group.scale.setScalar(entry.baseScale);
             mainGroup.add(group);
@@ -696,8 +880,33 @@
                 entry.tree.set(position.x * surfaceScale, position.y, position.z * surfaceScale);
                 entry.scatter.copy(scatterPosition());
                 entry.scatter.z += 4;
-                entry.group.position.copy(STATE.morph > 0.5 ? entry.scatter : entry.tree);
+                const wreathAngle = index / Math.max(1, photos.length) * Math.PI * 2;
+                entry.wreath.set(Math.cos(wreathAngle) * 7.25, Math.sin(wreathAngle) * 7.25, 2.4);
+                entry.group.position.copy(morphPosition(entry, STATE.morph, tempVector));
                 entry.group.rotation.set(0, -angle + Math.PI, (random() - 0.5) * 0.08);
+            });
+            renderPhotoThumbs();
+        }
+        function renderPhotoThumbs() {
+            const container = document.getElementById("photo-thumbs");
+            const counter = document.getElementById("photo-count");
+            const actualPhotos = photos.filter(photo => !photo.placeholder);
+            if (counter) counter.textContent = `已收录 ${actualPhotos.length} 段回忆`;
+            if (!container) return;
+            container.replaceChildren();
+            actualPhotos.forEach((entry, index) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "photo-thumb";
+                button.setAttribute("aria-label", `查看第 ${index + 1} 段回忆`);
+                if (entry.thumbUrl) {
+                    const image = document.createElement("img");
+                    image.src = entry.thumbUrl;
+                    image.alt = `第 ${index + 1} 段回忆`;
+                    button.appendChild(image);
+                }
+                button.addEventListener("click", () => focusPhoto(entry));
+                container.appendChild(button);
             });
         }
         function removePlaceholder() {
@@ -711,6 +920,7 @@
             }
             entry.group.traverse(object => { if (object.geometry) object.geometry.dispose(); if (object.material) object.material.dispose(); });
             entry.texture.dispose();
+            entry.bubbleTexture?.dispose();
             layoutPhotos();
         }
         async function decodePhoto(file) {
@@ -768,14 +978,28 @@
             results.forEach(result => { if (result.status === "fulfilled") { result.value.colorSpace = THREE.SRGBColorSpace; addPhotoToScene(result.value); success++; } });
             if (!success) addPhotoToScene(createPlaceholderTexture(), true);
         }
+        const MODE_COPY = {
+            TREE: { action: "散开光影", subtitle: "愿今夜的星光，落在你身旁。", status: "静谧树影", caption: "让美好，慢慢聚拢", english: "THE CHRISTMAS TREE" },
+            SCATTER: { action: "圣诞花环", subtitle: "记忆散作星河", status: "星河漫游", caption: "每一颗星，都有故事", english: "A SKY FULL OF MEMORIES" },
+            WREATH: { action: "聚拢成树", subtitle: "把心意，围成一圈", status: "心意成环", caption: "把心意，围成一圈", english: "THE CHRISTMAS WREATH" }
+        };
         function setMode(mode) {
-            if (mode === "FOCUS") return;
+            if (!MODE_COPY[mode]) return;
             STATE.mode = mode;
-            STATE.morphTarget = mode === "SCATTER" ? 1 : 0;
+            document.body.dataset.mode = mode.toLowerCase();
+            STATE.morphTarget = { TREE: 0, SCATTER: 1, WREATH: 2 }[mode];
             STATE.focusTarget = null;
-            document.getElementById("mode-btn").textContent = mode === "SCATTER" ? "聚拢成树" : "散开光影";
-            document.getElementById("scene-subtitle").textContent = mode === "SCATTER" ? "记忆散作星河" : "愿今夜的星光，落在你身旁。";
-            setStatus(mode === "SCATTER" ? "星河漫游" : "静谧树影", STATE.gestureEnabled);
+            const copy = MODE_COPY[mode];
+            document.getElementById("mode-btn").textContent = copy.action;
+            document.getElementById("scene-subtitle").textContent = copy.subtitle;
+            document.getElementById("mode-caption-zh").textContent = copy.caption;
+            document.getElementById("mode-caption-en").textContent = copy.english;
+            document.querySelectorAll("[data-mode]").forEach(button => {
+                const active = button.dataset.mode === mode;
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", String(active));
+            });
+            setStatus(copy.status, STATE.gestureEnabled);
             fitCamera();
         }
         function focusPhoto(entry) {
@@ -784,13 +1008,19 @@
             STATE.focusModeBefore = STATE.mode;
             STATE.focusTarget = entry;
             STATE.mode = "FOCUS";
+            entry.bubble.visible = false;
+            entry.frame.visible = true;
             scene.attach(entry.group);
             document.getElementById("scene-subtitle").textContent = "此刻，只属于这段记忆";
+            document.getElementById("mode-caption-zh").textContent = "此刻，只属于这段记忆";
+            document.getElementById("mode-caption-en").textContent = "A MOMENT TO KEEP";
             setStatus("照片聚焦 · 点击空白处返回", STATE.gestureEnabled);
         }
         function exitFocus() {
             if (!STATE.focusTarget) return;
             const entry = STATE.focusTarget;
+            entry.bubble.visible = true;
+            entry.frame.visible = false;
             mainGroup.attach(entry.group);
             STATE.focusTarget = null;
             setMode(STATE.focusModeBefore);
@@ -809,45 +1039,54 @@
                     entry.group.lookAt(camera.position);
                     continue;
                 }
-                const local = smooth((morph - entry.delay) / (1 - entry.delay));
-                tempVector.set(
-                    entry.tree.x + (entry.scatter.x - entry.tree.x) * local,
-                    entry.tree.y + (entry.scatter.y - entry.tree.y) * local,
-                    entry.tree.z + (entry.scatter.z - entry.tree.z) * local
-                );
+                tempVector.copy(morphPosition(entry, morph, tempVector));
                 entry.group.position.lerp(tempVector, damping(4.5, dt));
-                const scale = entry.baseScale * (1 + local * 0.48);
+                const scale = entry.baseScale * STATE.photoScale * (1 + clamp01(morph) * 0.48);
                 tempScale.setScalar(scale);
                 entry.group.scale.lerp(tempScale, damping(5, dt));
-                entry.group.rotation.y += dt * (0.08 + local * 0.16);
+                entry.group.rotation.y += dt * (0.08 + clamp01(morph) * 0.16);
             }
         }
         function updateScene(dt, elapsed) {
             STATE.morph += (STATE.morphTarget - STATE.morph) * damping(reducedMotion ? 9 : 3.4, dt);
             if (Math.abs(STATE.morph - STATE.morphTarget) < 0.0005) STATE.morph = STATE.morphTarget;
+            const scatterAmount = clamp01(STATE.morph);
+            const wreathAmount = clamp01(STATE.morph - 1);
             batches.forEach(batch => updateBatch(batch, STATE.morph, elapsed));
             updateFairyLights(STATE.morph, elapsed);
             updatePhotos(dt, STATE.morph, elapsed);
-            mainGroup.children.forEach(child => { if (child.userData.ribbon) child.material.opacity = (1 - STATE.morph) * (child.material.color.getHex() === 0xd7c28e ? 0.06 : 0.14); });
-            star.position.set(0, 12 + STATE.morph * -3.5, STATE.morph * -4);
+            scene.background.copy(treeBackground).lerp(scatterBackground, scatterAmount).lerp(wreathBackground, wreathAmount);
+            scene.fog.color.copy(scene.background);
+            warmHaze.material.opacity = 0.2 * (1 - scatterAmount);
+            coolHaze.material.opacity = 0.13 + scatterAmount * 0.16 - wreathAmount * 0.08;
+            mainGroup.children.forEach(child => { if (child.userData.ribbon) child.material.opacity = (1 - scatterAmount) * (child.material.color.getHex() === 0xd7c28e ? 0.06 : 0.14); });
+            star.position.set(0, 12 - scatterAmount * 3.5, -scatterAmount * 4);
             star.rotation.y = Math.sin(elapsed * 0.35) * 0.14;
-            const starScale = (1 - STATE.morph * 0.35) * 0.72;
+            const starScale = Math.max(0, 0.72 * (1 - scatterAmount * 0.65)) * (1 - wreathAmount);
             star.scale.setScalar(starScale);
-            starGlow.material.opacity = 0.45 + Math.sin(elapsed * 1.2) * 0.06 - STATE.morph * 0.18;
-            groundGlow.material.opacity = 0.14 * (1 - STATE.morph);
-            farGroup.rotation.y = elapsed * 0.003;
-            if (!STATE.hand.detected || STATE.mode === "TREE") STATE.rotation.y += reducedMotion ? 0 : dt * (STATE.mode === "SCATTER" ? 0.055 : 0.075);
-            const targetX = STATE.hand.detected && STATE.mode === "SCATTER" ? STATE.hand.y * 0.35 : 0;
-            const targetY = STATE.hand.detected && STATE.mode === "SCATTER" ? STATE.hand.x * Math.PI * 0.75 : STATE.rotation.y;
-            STATE.rotation.x += (targetX - STATE.rotation.x) * damping(3, dt);
-            if (STATE.hand.detected && STATE.mode === "SCATTER") STATE.rotation.y += (targetY - STATE.rotation.y) * damping(3, dt);
+            starGlow.material.opacity = Math.max(0, (0.45 + Math.sin(elapsed * 1.2) * 0.06 - scatterAmount * 0.18) * (1 - wreathAmount));
+            bowGroup.scale.setScalar(1.3 * wreathAmount);
+            groundGlow.material.opacity = 0.14 * (1 - scatterAmount);
+            farGroup.rotation.y = elapsed * 0.003 * STATE.motionSpeed;
+            if (STATE.mode === "WREATH") {
+                STATE.rotation.y += (Math.sin(elapsed * 0.35) * 0.28 - STATE.rotation.y) * damping(2, dt);
+                STATE.rotation.x += (Math.sin(elapsed * 0.23) * 0.08 - STATE.rotation.x) * damping(2, dt);
+            } else {
+                if (!STATE.hand.detected || STATE.mode === "TREE") STATE.rotation.y += reducedMotion ? 0 : dt * (STATE.mode === "SCATTER" ? 0.055 : 0.075) * STATE.motionSpeed;
+                const targetX = STATE.hand.detected && STATE.mode === "SCATTER" ? STATE.hand.y * 0.35 : 0;
+                const targetY = STATE.hand.detected && STATE.mode === "SCATTER" ? STATE.hand.x * Math.PI * 0.75 : STATE.rotation.y;
+                STATE.rotation.x += (targetX - STATE.rotation.x) * damping(3, dt);
+                if (STATE.hand.detected && STATE.mode === "SCATTER") STATE.rotation.y += (targetY - STATE.rotation.y) * damping(3, dt);
+            }
             mainGroup.rotation.x = STATE.rotation.x;
             mainGroup.rotation.y = STATE.rotation.y;
             star.quaternion.copy(mainGroup.quaternion).invert();
+            bowGroup.quaternion.copy(mainGroup.quaternion).invert();
             camera.position.z += (cameraTargetZ - camera.position.z) * damping(3, dt);
-            const compositionOffset = STATE.mode === "SCATTER" ? -1.8 : window.innerHeight < 700 ? -3.2 : mobile ? -3.8 : -5;
+            const compositionOffset = STATE.mode === "SCATTER" ? -1.8 : STATE.mode === "WREATH" ? -2.8 : window.innerHeight < 700 ? -3.2 : mobile ? -3.8 : -5;
             camera.lookAt(0, compositionOffset, 0);
-            bloomPass.strength += ((STATE.mode === "FOCUS" ? 0.12 : 0.32) - bloomPass.strength) * damping(4, dt);
+            const bloomTarget = STATE.mode === "FOCUS" ? STATE.bloomStrength * 0.35 : STATE.bloomStrength;
+            bloomPass.strength += (bloomTarget - bloomPass.strength) * damping(4, dt);
         }
         function animate(now) {
             animationId = requestAnimationFrame(animate);
@@ -872,7 +1111,9 @@
             STATE.cameraBusy = true;
             const session = ++gestureSession;
             const button = document.getElementById("gesture-btn");
+            const desktopButton = document.getElementById("desktop-gesture-btn");
             button.disabled = true;
+            desktopButton.disabled = true;
             setStatus("正在准备手势识别", false);
             try {
                 if (!navigator.mediaDevices?.getUserMedia) throw new Error("当前浏览器不支持摄像头，请使用 HTTPS 打开");
@@ -893,6 +1134,10 @@
                 lastVideoTime = -1;
                 button.setAttribute("aria-pressed", "true");
                 button.textContent = "关闭手势";
+                desktopButton.setAttribute("aria-pressed", "true");
+                desktopButton.textContent = "关闭手势";
+                document.getElementById("webcam-wrapper").classList.add("visible");
+                document.getElementById("webcam-wrapper").setAttribute("aria-hidden", "false");
                 setStatus("手势已开启", true);
                 predictWebcam(session);
             } catch (error) {
@@ -904,6 +1149,7 @@
             } finally {
                 STATE.cameraBusy = false;
                 button.disabled = false;
+                desktopButton.disabled = false;
             }
         }
         function stopGestures() {
@@ -922,9 +1168,14 @@
             STATE.gestureFrames = 0;
             cursorEl.style.display = "none";
             const button = document.getElementById("gesture-btn");
+            const desktopButton = document.getElementById("desktop-gesture-btn");
             button.setAttribute("aria-pressed", "false");
             button.textContent = "开启手势";
-            setStatus(STATE.mode === "SCATTER" ? "星河漫游" : "静谧树影", false);
+            desktopButton.setAttribute("aria-pressed", "false");
+            desktopButton.textContent = "开启手势";
+            document.getElementById("webcam-wrapper").classList.remove("visible");
+            document.getElementById("webcam-wrapper").setAttribute("aria-hidden", "true");
+            setStatus(STATE.mode === "SCATTER" ? "星河漫游" : STATE.mode === "WREATH" ? "心意成环" : "静谧树影", false);
         }
         function predictWebcam(session) {
             if (session !== gestureSession || !STATE.gestureEnabled || document.hidden) return;
@@ -1067,7 +1318,41 @@
             canvas.addEventListener("pointercancel", () => { drag = null; });
             window.addEventListener("resize", () => { renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight); fitCamera(true); });
             document.getElementById("file-input").addEventListener("change", handleImageUpload);
-            document.getElementById("mode-btn").addEventListener("click", () => { exitFocus(); setMode(STATE.mode === "SCATTER" ? "TREE" : "SCATTER"); });
+            document.getElementById("mode-btn").addEventListener("click", () => {
+                const modes = ["TREE", "SCATTER", "WREATH"];
+                exitFocus();
+                setMode(modes[(modes.indexOf(STATE.mode) + 1) % modes.length]);
+            });
+            document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => { exitFocus(); setMode(button.dataset.mode); }));
+            document.getElementById("desktop-gesture-btn").addEventListener("click", () => STATE.gestureEnabled ? stopGestures() : enableGestures());
+            const settingsPanel = document.getElementById("settings-panel");
+            const settingsToggle = document.getElementById("settings-toggle");
+            const toggleSettings = () => {
+                const collapsed = settingsPanel.classList.toggle("collapsed");
+                settingsToggle.setAttribute("aria-expanded", String(!collapsed));
+            };
+            settingsToggle.addEventListener("click", toggleSettings);
+            document.getElementById("settings-close").addEventListener("click", toggleSettings);
+            document.getElementById("particle-range").addEventListener("input", event => {
+                const value = Number(event.target.value);
+                fairyLights.points.geometry.setDrawRange(0, Math.floor(CONFIG.fairyCount * value / 100));
+                document.getElementById("particle-output").textContent = `${value}%`;
+            });
+            document.getElementById("bloom-range").addEventListener("input", event => {
+                const value = Number(event.target.value);
+                STATE.bloomStrength = value / 100;
+                document.getElementById("bloom-output").textContent = `${value}%`;
+            });
+            document.getElementById("photo-range").addEventListener("input", event => {
+                const value = Number(event.target.value);
+                STATE.photoScale = value / 100;
+                document.getElementById("photo-output").textContent = `${value}%`;
+            });
+            document.getElementById("motion-range").addEventListener("input", event => {
+                const value = Number(event.target.value);
+                STATE.motionSpeed = value / 100;
+                document.getElementById("motion-output").textContent = `${value}%`;
+            });
             document.getElementById("gesture-btn").addEventListener("click", () => STATE.gestureEnabled ? stopGestures() : enableGestures());
             document.getElementById("cursor-btn").addEventListener("click", event => {
                 STATE.cursorVisible = !STATE.cursorVisible;
