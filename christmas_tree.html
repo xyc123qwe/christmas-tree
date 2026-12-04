@@ -1069,7 +1069,7 @@
             document.getElementById("scene-subtitle").textContent = copy.subtitle;
             document.getElementById("mode-caption-zh").textContent = copy.caption;
             document.getElementById("mode-caption-en").textContent = copy.english;
-            document.querySelectorAll("[data-mode]").forEach(button => {
+            document.querySelectorAll(".mode-nav [data-mode]").forEach(button => {
                 const active = button.dataset.mode === mode;
                 button.classList.toggle("active", active);
                 button.setAttribute("aria-pressed", String(active));
@@ -1380,7 +1380,7 @@
                 if (object?.userData.photo) return object.userData.photo;
             }
             let nearest = null;
-            let nearestDistance = window.innerWidth < 600 ? 48 : 36;
+            let nearestDistance = window.innerWidth < 600 ? 72 : 64;
             for (const entry of photos) {
                 const projected = entry.group.getWorldPosition(tempVector).project(camera);
                 const x = rect.left + (projected.x + 1) / 2 * rect.width;
@@ -1395,6 +1395,18 @@
             video = document.getElementById("webcam");
             const canvas = renderer.domElement;
             let drag = null;
+            let lastTapAt = 0;
+            let lastPointerWasDrag = false;
+            const handlePhotoTap = event => {
+                const now = performance.now();
+                if (now - lastTapAt < 300) return;
+                lastTapAt = now;
+                if (STATE.focusTarget) exitFocus();
+                else {
+                    const entry = photoAtClientPoint(event.clientX, event.clientY);
+                    if (entry) focusPhoto(entry);
+                }
+            };
             canvas.addEventListener("pointerdown", event => { drag = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false }; canvas.setPointerCapture(event.pointerId); });
             canvas.addEventListener("pointermove", event => {
                 if (!drag) return;
@@ -1409,16 +1421,15 @@
                 drag.lastX = event.clientX; drag.lastY = event.clientY;
             });
             canvas.addEventListener("pointerup", event => {
-                if (drag && !drag.moved) {
-                    if (STATE.focusTarget) exitFocus();
-                    else {
-                        const entry = photoAtClientPoint(event.clientX, event.clientY);
-                        if (entry) focusPhoto(entry);
-                    }
-                }
+                lastPointerWasDrag = Boolean(drag?.moved);
+                if (drag && !drag.moved) handlePhotoTap(event);
                 drag = null;
             });
-            canvas.addEventListener("pointercancel", () => { drag = null; });
+            canvas.addEventListener("click", event => {
+                if (lastPointerWasDrag) { lastPointerWasDrag = false; return; }
+                handlePhotoTap(event);
+            });
+            canvas.addEventListener("pointercancel", () => { drag = null; lastPointerWasDrag = true; });
             window.addEventListener("resize", () => { renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight); fitCamera(true); });
             document.getElementById("file-input").addEventListener("change", handleImageUpload);
             document.getElementById("mode-btn").addEventListener("click", () => {
@@ -1426,7 +1437,7 @@
                 exitFocus();
                 setMode(modes[(modes.indexOf(STATE.mode) + 1) % modes.length]);
             });
-            document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => { exitFocus(); setMode(button.dataset.mode); }));
+            document.querySelectorAll(".mode-nav [data-mode]").forEach(button => button.addEventListener("click", () => { exitFocus(); setMode(button.dataset.mode); }));
             document.getElementById("desktop-gesture-btn").addEventListener("click", () => STATE.gestureEnabled ? stopGestures() : enableGestures());
             const settingsPanel = document.getElementById("settings-panel");
             const settingsToggle = document.getElementById("settings-toggle");
