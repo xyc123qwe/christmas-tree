@@ -414,7 +414,8 @@
             fairyCount: mobile ? 4600 : 7800,
             farCount: mobile ? 420 : 850,
             maxPixelRatio: mobile ? 1.5 : 1.8,
-            maxPhotos: 24
+            maxPhotos: 24,
+            ambientPhotoCount: mobile ? 15 : 21
         };
         const STATE = {
             mode: "TREE",
@@ -475,11 +476,14 @@
         function smooth(value) { const t = clamp01(value); return t * t * (3 - 2 * t); }
         function damping(rate, dt) { return 1 - Math.exp(-rate * dt); }
         function scatterPosition(target = new THREE.Vector3()) {
+            const portrait = camera && camera.aspect < 0.85;
+            const spreadX = portrait ? 12.4 : 22;
+            const spreadY = portrait ? 19 : 12.5;
             const angle = random() * Math.PI * 2;
             const vertical = random() * 2 - 1;
             const radial = Math.sqrt(1 - vertical * vertical);
-            const depth = 0.55 + random() * 0.45;
-            return target.set(Math.cos(angle) * radial * 11.2 * depth, vertical * 8.8 * depth, Math.sin(angle) * radial * 5.2 * depth - 1.5);
+            const depth = 0.72 + random() * 0.28;
+            return target.set(Math.cos(angle) * radial * spreadX * depth, vertical * spreadY * depth, -10 + random() * 22);
         }
         function wreathPosition(target = new THREE.Vector3()) {
             const angle = random() * Math.PI * 2;
@@ -689,6 +693,24 @@
             positionAttribute.needsUpdate = true;
             if (wreathMix > 0) colorAttribute.needsUpdate = true;
         }
+        function createFlareTexture() {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 128;
+            const ctx = canvas.getContext("2d");
+            const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 52);
+            gradient.addColorStop(0, "rgba(255,246,214,1)");
+            gradient.addColorStop(0.15, "rgba(255,225,157,.75)");
+            gradient.addColorStop(1, "rgba(255,225,157,0)");
+            ctx.fillStyle = gradient; ctx.fillRect(0, 0, 128, 128);
+            ctx.strokeStyle = "rgba(255,238,190,.9)";
+            ctx.shadowColor = "#ffe6a8"; ctx.shadowBlur = 9; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(64, 5); ctx.lineTo(64, 123); ctx.moveTo(5, 64); ctx.lineTo(123, 64); ctx.stroke();
+            ctx.globalAlpha = 0.38;
+            ctx.beginPath(); ctx.moveTo(24, 24); ctx.lineTo(104, 104); ctx.moveTo(24, 104); ctx.lineTo(104, 24); ctx.stroke();
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            return texture;
+        }
         function createFarField() {
             farGroup = new THREE.Group();
             scene.add(farGroup);
@@ -704,6 +726,17 @@
             geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
             const material = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false, sizeAttenuation: true });
             farGroup.add(new THREE.Points(geometry, material));
+            const flareTexture = createFlareTexture();
+            farGroup.userData.flares = [];
+            for (let i = 0; i < 30; i++) {
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: flareTexture, color: 0xffe9b0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+                sprite.position.set((random() - 0.5) * 58, (random() - 0.45) * 42, -8 - random() * 48);
+                const size = 0.65 + random() * 1.4;
+                sprite.scale.set(size, size, 1);
+                sprite.userData = { phase: random() * Math.PI * 2, speed: 0.4 + random() * 0.7, baseOpacity: 0.2 + random() * 0.45 };
+                farGroup.userData.flares.push(sprite);
+                farGroup.add(sprite);
+            }
         }
         function createRibbon() {
             for (let band = 0; band < 2; band++) {
@@ -823,6 +856,39 @@
             texture.colorSpace = THREE.SRGBColorSpace;
             return texture;
         }
+        function createAmbientTexture(index) {
+            const schemes = [
+                ["#1c3448", "#bd8064", "#fff0c2", "#10222a"],
+                ["#241c3a", "#b57975", "#f2d2a0", "#161827"],
+                ["#173b32", "#c59b68", "#fff0c2", "#0b1d22"],
+                ["#142b3c", "#9b6f68", "#f4d3ad", "#111b28"],
+                ["#2b2334", "#c38a72", "#f7ddb2", "#1b1724"],
+                ["#142f3a", "#b98b62", "#f5dca7", "#102026"]
+            ];
+            const [top, bottom, sun, dark] = schemes[index % schemes.length];
+            const canvas = document.createElement("canvas");
+            canvas.width = 512; canvas.height = 640;
+            const ctx = canvas.getContext("2d");
+            const gradient = ctx.createLinearGradient(0, 0, 512, 640);
+            gradient.addColorStop(0, top); gradient.addColorStop(1, bottom);
+            ctx.fillStyle = gradient; ctx.fillRect(0, 0, 512, 640);
+            for (let i = 0; i < 42; i++) {
+                ctx.fillStyle = `rgba(255,240,198,${0.12 + random() * 0.5})`;
+                ctx.beginPath(); ctx.arc(random() * 512, random() * 330, 0.6 + random() * 1.6, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = sun; ctx.globalAlpha = 0.86;
+            ctx.beginPath(); ctx.arc(350 - index % 3 * 70, 190 + index % 2 * 55, 54 + index % 3 * 8, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = dark;
+            ctx.beginPath(); ctx.moveTo(0, 530); ctx.lineTo(150, 300); ctx.lineTo(275, 450); ctx.lineTo(380, 330); ctx.lineTo(512, 510); ctx.lineTo(512, 640); ctx.lineTo(0, 640); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "rgba(5,15,22,.72)";
+            ctx.beginPath(); ctx.moveTo(0, 580); ctx.lineTo(190, 400); ctx.lineTo(330, 520); ctx.lineTo(420, 450); ctx.lineTo(512, 560); ctx.lineTo(512, 640); ctx.lineTo(0, 640); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "rgba(255,240,210,.68)";
+            ctx.font = "20px Georgia"; ctx.fillText(`MEMORY ${String(index + 1).padStart(2, "0")}`, 30, 50);
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            return texture;
+        }
         function createBubbleTexture(image) {
             const canvas = document.createElement("canvas");
             canvas.width = canvas.height = 512;
@@ -863,7 +929,7 @@
             frame.visible = false;
             group.add(bubble, frame);
             const thumbUrl = image.toDataURL ? image.toDataURL("image/jpeg", 0.72) : "";
-            const entry = { group, bubble, frame, texture, bubbleTexture, thumbUrl, aspect, width: width + 0.18, height: height + 0.22, baseScale: 0.72, tree: new THREE.Vector3(), scatter: new THREE.Vector3(), wreath: new THREE.Vector3(), delay: random() * 0.14, placeholder };
+            const entry = { group, bubble, frame, texture, bubbleTexture, thumbUrl, aspect, width: width + 0.18, height: height + 0.22, baseScale: 0.58 + random() * 0.48, tree: new THREE.Vector3(), scatter: new THREE.Vector3(), wreath: new THREE.Vector3(), delay: random() * 0.14, driftPhase: random() * Math.PI * 2, driftSpeed: 0.25 + random() * 0.5, driftRange: 0.2 + random() * 0.55, placeholder };
             group.userData.photo = entry;
             group.scale.setScalar(entry.baseScale);
             mainGroup.add(group);
@@ -972,7 +1038,10 @@
             if (added) showToast(`已加入 ${added} 张照片${files.length > selected.length ? "，超出数量的文件已忽略" : ""}`);
         }
         async function loadDefaultGallery() {
-            if (!DEFAULT_PHOTO_PATHS.length) { addPhotoToScene(createPlaceholderTexture(), true); return; }
+            if (!DEFAULT_PHOTO_PATHS.length) {
+                for (let index = 0; index < CONFIG.ambientPhotoCount; index++) addPhotoToScene(createAmbientTexture(index), true);
+                return;
+            }
             const results = await Promise.allSettled(DEFAULT_PHOTO_PATHS.map(path => new Promise((resolve, reject) => textureLoader.load(path, resolve, undefined, reject))));
             let success = 0;
             results.forEach(result => { if (result.status === "fulfilled") { result.value.colorSpace = THREE.SRGBColorSpace; addPhotoToScene(result.value); success++; } });
@@ -1040,6 +1109,9 @@
                     continue;
                 }
                 tempVector.copy(morphPosition(entry, morph, tempVector));
+                const driftAmount = clamp01(morph);
+                tempVector.x += Math.sin(time * entry.driftSpeed + entry.driftPhase) * entry.driftRange * driftAmount;
+                tempVector.y += Math.cos(time * entry.driftSpeed * 0.8 + entry.driftPhase) * entry.driftRange * 0.7 * driftAmount;
                 entry.group.position.lerp(tempVector, damping(4.5, dt));
                 const scale = entry.baseScale * STATE.photoScale * (1 + clamp01(morph) * 0.48);
                 tempScale.setScalar(scale);
@@ -1062,12 +1134,16 @@
             mainGroup.children.forEach(child => { if (child.userData.ribbon) child.material.opacity = (1 - scatterAmount) * (child.material.color.getHex() === 0xd7c28e ? 0.06 : 0.14); });
             star.position.set(0, 12 - scatterAmount * 3.5, -scatterAmount * 4);
             star.rotation.y = Math.sin(elapsed * 0.35) * 0.14;
-            const starScale = Math.max(0, 0.72 * (1 - scatterAmount * 0.65)) * (1 - wreathAmount);
+            const starScale = Math.max(0, 0.72 * (1 - scatterAmount * 1.4)) * (1 - wreathAmount);
             star.scale.setScalar(starScale);
             starGlow.material.opacity = Math.max(0, (0.45 + Math.sin(elapsed * 1.2) * 0.06 - scatterAmount * 0.18) * (1 - wreathAmount));
             bowGroup.scale.setScalar(1.3 * wreathAmount);
             groundGlow.material.opacity = 0.14 * (1 - scatterAmount);
             farGroup.rotation.y = elapsed * 0.003 * STATE.motionSpeed;
+            farGroup.userData.flares.forEach(flare => {
+                const data = flare.userData;
+                flare.material.opacity = data.baseOpacity * (0.3 + scatterAmount * 0.7) * (0.65 + 0.35 * Math.sin(elapsed * data.speed + data.phase));
+            });
             if (STATE.mode === "WREATH") {
                 STATE.rotation.y += (Math.sin(elapsed * 0.35) * 0.28 - STATE.rotation.y) * damping(2, dt);
                 STATE.rotation.x += (Math.sin(elapsed * 0.23) * 0.08 - STATE.rotation.x) * damping(2, dt);
